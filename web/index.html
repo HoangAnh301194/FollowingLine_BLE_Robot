@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Line Following Robot Controller</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <p class="hero-kicker">Web BLE Dashboard</p>
+        <h1>Line Following Robot Controller</h1>
+        <p class="hero-copy">
+          Tune PID, calibrate sensors, and drive the ESP32 robot from a browser.
+        </p>
+      </header>
+
+      <section class="status-bar">
+        <article class="status-item">
+          <span class="status-label">Connection</span>
+          <strong class="status-value disconnected" id="connectionStatus">Disconnected</strong>
+        </article>
+        <article class="status-item">
+          <span class="status-label">Robot Status</span>
+          <strong class="status-value" id="robotStatus">Unknown</strong>
+        </article>
+        <article class="status-item">
+          <span class="status-label">Mode</span>
+          <strong class="status-value" id="robotMode">Idle</strong>
+        </article>
+        <article class="status-item">
+          <span class="status-label">Line Position</span>
+          <strong class="status-value" id="linePosition">---</strong>
+        </article>
+      </section>
+
+      <main class="dashboard">
+        <section class="panel">
+          <h2>Connection</h2>
+          <div class="button-row">
+            <button class="btn" id="connectBtn" type="button">Connect</button>
+            <button class="btn btn-danger" id="disconnectBtn" type="button" disabled>
+              Disconnect
+            </button>
+            <button class="btn btn-secondary" id="getStatusBtn" type="button">Get Status</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Robot Control</h2>
+          <div class="button-row">
+            <button class="btn" id="startRobotBtn" type="button">Start Robot</button>
+            <button class="btn btn-warning" id="stopRobotBtn" type="button">Stop Robot</button>
+            <button class="btn btn-danger" id="resetRobotBtn" type="button">Reset Robot</button>
+          </div>
+          <div class="button-row panel-spacer">
+            <button class="btn btn-secondary" id="calibrateWhiteBtn" type="button">
+              Calibrate White
+            </button>
+            <button class="btn btn-secondary" id="calibrateBlackBtn" type="button">
+              Calibrate Black
+            </button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>PID Parameters</h2>
+          <div class="field-grid">
+            <label class="field">
+              <span>Kp</span>
+              <input id="pidKp" type="number" step="0.1" value="1.2" />
+            </label>
+            <label class="field">
+              <span>Ki</span>
+              <input id="pidKi" type="number" step="0.01" value="0.02" />
+            </label>
+            <label class="field">
+              <span>Kd</span>
+              <input id="pidKd" type="number" step="0.1" value="4.0" />
+            </label>
+          </div>
+          <button class="btn" id="updatePidBtn" type="button">Update PID</button>
+        </section>
+
+        <section class="panel">
+          <h2>Speed Parameters</h2>
+          <div class="field-grid">
+            <label class="field">
+              <span>Base Speed</span>
+              <input id="speedBase" type="number" min="0" max="255" value="85" />
+            </label>
+            <label class="field">
+              <span>Max Speed</span>
+              <input id="speedMax" type="number" min="0" max="255" value="180" />
+            </label>
+            <label class="field">
+              <span>Turn Speed</span>
+              <input id="speedTurn" type="number" min="0" max="255" value="220" />
+            </label>
+            <label class="field">
+              <span>Boost Speed</span>
+              <input id="speedBoost" type="number" min="0" max="255" value="130" />
+            </label>
+          </div>
+          <button class="btn" id="updateSpeedsBtn" type="button">Update Speeds</button>
+        </section>
+
+        <section class="panel">
+          <h2>Advanced Parameters</h2>
+          <div class="field-grid">
+            <label class="field">
+              <span>Straight Threshold</span>
+              <input id="straightThreshold" type="number" value="60" />
+            </label>
+            <label class="field">
+              <span>Boost Enable Count</span>
+              <input id="boostEnableCount" type="number" value="3" />
+            </label>
+            <label class="field">
+              <span>Speed Step</span>
+              <input id="speedStep" type="number" value="15" />
+            </label>
+            <label class="field">
+              <span>Threshold Offset</span>
+              <input id="thresholdOffset" type="number" value="200" />
+            </label>
+          </div>
+          <button class="btn" id="updateAdvancedBtn" type="button">Update Advanced</button>
+        </section>
+
+        <section class="panel panel-wide">
+          <h2>Manual Control</h2>
+          <div class="manual-layout">
+            <div class="slider-block">
+              <label class="field" for="leftMotor">
+                <span>Left Motor</span>
+                <input id="leftMotor" type="range" min="-255" max="255" value="0" />
+              </label>
+              <div class="slider-value" id="leftValue">0</div>
+            </div>
+
+            <div class="joystick" id="joystick">
+              <div class="joystick-handle" id="joystickHandle"></div>
+            </div>
+
+            <div class="slider-block">
+              <label class="field" for="rightMotor">
+                <span>Right Motor</span>
+                <input id="rightMotor" type="range" min="-255" max="255" value="0" />
+              </label>
+              <div class="slider-value" id="rightValue">0</div>
+            </div>
+          </div>
+          <div class="button-row center-row">
+            <button class="btn btn-warning" id="stopMotorsBtn" type="button">Stop Motors</button>
+          </div>
+        </section>
+
+        <section class="panel panel-wide">
+          <h2>Sensor Data</h2>
+          <div class="button-row">
+            <button class="btn btn-secondary" id="getSensorsBtn" type="button">
+              Refresh Sensors
+            </button>
+          </div>
+
+          <div class="sensor-group">
+            <p class="sensor-label">Digital Sensors (active means black line detected)</p>
+            <div class="sensor-grid" id="digitalSensors"></div>
+          </div>
+
+          <div class="sensor-group">
+            <p class="sensor-label">Raw Values</p>
+            <div class="sensor-grid" id="rawSensors"></div>
+          </div>
+        </section>
+
+        <section class="panel panel-wide">
+          <h2>Communication Log</h2>
+          <div class="log" id="logDisplay"></div>
+          <div class="button-row">
+            <button class="btn btn-warning" id="clearLogBtn" type="button">Clear Log</button>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
