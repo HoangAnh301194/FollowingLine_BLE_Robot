@@ -7,6 +7,8 @@ This repository is now organized around the three main parts of the project:
 - `hardware/`: Schematic files
 - `docs/`: setup notes, BLE protocol reference, and pin mapping
 
+![Robot](robot.JPG)
+
 ## Quick Start
 
 Build the firmware from the repository root:
